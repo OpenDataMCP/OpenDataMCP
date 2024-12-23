@@ -17,6 +17,7 @@
    <a href="https://pepy.tech/badge/odmcp" target="_blank">
       <img src="https://pepy.tech/badge/odmcp?cache-control=no-cache" alt="License">
    </a>
+   <a href="https://smithery.ai/server/odmcp"><img alt="Smithery Badge" src="https://smithery.ai/badge/odmcp"></a>
    <a href="https://github.com/OpenDataMCP/OpenDataMCP/stargazers" target="_blank">
       <img src="https://img.shields.io/github/stars/OpenDataMCP/OpenDataMCP.svg?cache-control=no-cache" alt="Stars">
    </a>
@@ -37,9 +38,15 @@ How do we do that?
 * **Publish**: Use provided templates and guidelines to quickly contribute and publish on Open Data MCP. Make your data easily discoverable!
 
 ## Usage
+#### Installing via Smithery
+
+To install Open Data Model Context Protocol for Claude Desktop automatically via [Smithery](https://smithery.ai/server/odmcp):
+
+```bash
+npx -y @smithery/cli install odmcp --client claude
+```
 
 ### <u>Access</u>: Access Open Data using Open Data MCP CLI Tool
-
 #### Prerequisites
 
 If you want to use Open Data MCP with Claude Desktop app client you need to install the [Claude Desktop app](https://claude.ai/download).
