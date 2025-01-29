@@ -1,0 +1,17 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+
+startCommand:
+  type: stdio
+  configSchema:
+    # JSON Schema defining the configuration options for the MCP.
+    type: object
+    required:
+      - provider
+    properties:
+      provider:
+        type: string
+        description: The provider for which the MCP server should run (e.g., 'ch_sbb').
+  commandFunction:
+    # A function that produces the CLI command to start the MCP on stdio.
+    |-
+    (config) => ({command: 'uvx', args: ['odmcp', 'run', config.provider]})
