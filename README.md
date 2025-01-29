@@ -1,5 +1,6 @@
 # Open Data Model Context Protocol
 
+[![smithery badge](https://smithery.ai/badge/odmcp)](https://smithery.ai/server/odmcp)
 ![vc3598_Hyper-realistic_Swiss_landscape_pristine_SBB_red_train_p_40803c2e-43f5-410e-89aa-f6bdcb4cd089](https://github.com/user-attachments/assets/80c823dd-0b26-4d06-98f9-5c6d7c9103de)
 <p align="center">
     <em>Connect Open Data to LLMs in minutes!</em>
@@ -62,6 +63,14 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 ```
 
 #### Open Data MCP - CLI Tool
+
+#### Installing via Smithery
+
+To install Open Data MCP for Claude Desktop automatically via [Smithery](https://smithery.ai/server/odmcp):
+
+```bash
+npx -y @smithery/cli install odmcp --client claude
+```
 
 ##### Overview
 
