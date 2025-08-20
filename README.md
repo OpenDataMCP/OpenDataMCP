@@ -20,6 +20,8 @@
    <a href="https://github.com/OpenDataMCP/OpenDataMCP/stargazers" target="_blank">
       <img src="https://img.shields.io/github/stars/OpenDataMCP/OpenDataMCP.svg?cache-control=no-cache" alt="Stars">
    </a>
+
+[![Trust Score](https://archestra.ai/mcp-catalog/api/badge/quality/OpenDataMCP/OpenDataMCP)](https://archestra.ai/mcp-catalog/opendatamcp__opendatamcp)
 </p>
 
 ## See it in action
