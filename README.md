@@ -36,6 +36,10 @@ How do we do that?
 * **Access**: Setup our MCP servers in your LLM application in 2 clicks via our CLI tool (starting with Claude, see Roadmap for next steps).
 * **Publish**: Use provided templates and guidelines to quickly contribute and publish on Open Data MCP. Make your data easily discoverable!
 
+## Hosted deployment
+
+A hosted deployment is available on [Fronteir AI](https://fronteir.ai/mcp/opendatamcp-opendatamcp).
+
 ## Usage
 
 ### <u>Access</u>: Access Open Data using Open Data MCP CLI Tool
