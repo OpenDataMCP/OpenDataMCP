@@ -5,8 +5,13 @@ import platform
 import sys
 from pathlib import Path
 
-import anyio
-import click
+# Add src to sys.path to allow running from source
+src_path = str(Path(__file__).parent.parent)
+if src_path not in sys.path:
+    sys.path.insert(0, src_path)
+
+import anyio  # noqa: E402
+import click  # noqa: E402
 
 
 @click.group()
@@ -22,11 +27,20 @@ def run(provider: str):
     try:
         module = importlib.import_module(f"odmcp.providers.{provider}")
         anyio.run(module.main)
-    except ImportError:
-        click.echo(f"Provider '{provider}' not found.")
+    except ImportError as e:
+        import traceback
+
+        click.echo(
+            f"Provider '{provider}' not found or has missing dependencies.", err=True
+        )
+        click.echo(f"Error: {e}", err=True)
+        # Optional: traceback.print_exc()
         sys.exit(1)
     except Exception as e:
-        click.echo(f"Error running provider: {e}")
+        import traceback
+
+        traceback.print_exc()
+        click.echo(f"Error running provider: {e}", err=True)
         sys.exit(1)
 
 
@@ -135,18 +149,28 @@ def setup(provider: str):
         try:
             from importlib.metadata import version as get_version
 
-            ver = get_version("odmcp")
+            get_version("odmcp")
         except importlib.metadata.PackageNotFoundError:
             # Fallback to reading version from __init__.py
-            from odmcp import __version__ as ver
+            pass
 
         # Add or update mcpServers entry
         if "mcpServers" not in config:
             config["mcpServers"] = {}
 
-        config["mcpServers"][provider] = {
-            "command": "uvx",
-            "args": ["odmcp@" + ver, "run", provider],
+        config["mcpServers"][f"odmcp-{provider.replace('_', '-')}"] = {
+            "command": "uv",
+            "args": [
+                "run",
+                "--python",
+                "3.12",
+                "python",
+                str(Path(__file__).resolve()),
+                "run",
+                provider,
+            ],
+            "cwd": str(Path(__file__).resolve().parent.parent.parent),
+            "env": {"PYTHONPATH": str(Path(__file__).resolve().parent.parent)},
         }
 
         # Write updated config
@@ -215,6 +239,90 @@ def remove(provider: str):
 
     except Exception as e:
         click.echo(f"Error updating config file: {e}")
+        sys.exit(1)
+
+
+@cli.command()
+def setup_all():
+    """Setup all MCP servers for use with Claude Desktop"""
+    try:
+        import pkgutil
+        import odmcp.providers as providers_pkg
+
+        # Get all providers
+        providers = [
+            name
+            for finder, name, ispkg in pkgutil.iter_modules(providers_pkg.__path__)
+            if name not in ("__template__", "__init__", "utils")
+        ]
+
+        if not providers:
+            click.echo("No providers available to setup.")
+            return
+
+        # Check platform and config path
+        system = platform.system()
+        if system == "Darwin":
+            config_path = (
+                Path.home()
+                / "Library/Application Support/Claude/claude_desktop_config.json"
+            )
+        elif system == "Windows":
+            config_path = (
+                Path(os.getenv("APPDATA")) / "Claude/claude_desktop_config.json"
+            )
+        else:
+            click.echo("Only Windows and macOS are supported.")
+            sys.exit(1)
+
+        if not config_path.parent.exists():
+            click.echo(f"Claude directory not found at {config_path.parent}")
+            sys.exit(1)
+
+        # Build config
+        if config_path.exists():
+            with open(config_path, "r") as f:
+                config = json.load(f)
+        else:
+            config = {}
+
+        if "mcpServers" not in config:
+            config["mcpServers"] = {}
+
+        # Get version
+        try:
+            from importlib.metadata import version as get_version
+
+            get_version("odmcp")
+        except Exception:
+            pass
+
+        for provider in providers:
+            config["mcpServers"][f"odmcp-{provider.replace('_', '-')}"] = {
+                "command": "uv",
+                "args": [
+                    "run",
+                    "--python",
+                    "3.12",
+                    "python",
+                    str(Path(__file__).resolve()),
+                    "run",
+                    provider,
+                ],
+                "cwd": str(Path(__file__).resolve().parent.parent.parent),
+                "env": {"PYTHONPATH": str(Path(__file__).resolve().parent.parent)},
+            }
+            click.echo(f"Registered {provider}")
+
+        with open(config_path, "w") as f:
+            json.dump(config, f, indent=2)
+
+        click.echo(
+            f"\nSuccessfully configured {len(providers)} providers. Please restart Claude Desktop."
+        )
+
+    except Exception as e:
+        click.echo(f"Error: {e}")
         sys.exit(1)
 
 
